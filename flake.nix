@@ -14,7 +14,7 @@
 
           # Build dependencies pinned by uv.lock in pyproject.toml: keep them in
           # sync with the `dependencies` table, not with the dev group.
-          python = pkgs.python312.withPackages (ps: with ps; [
+          python = pkgs.python3.withPackages (ps: with ps; [
             brotli
             fontmake
             fonttools
@@ -24,18 +24,15 @@
             ttfautohint-py
           ]);
 
-          # Upstream replaced the `cjk-base` release asset on 2026-11-22, so the
-          # snapshot that this branch's fonts were built from is no longer
-          # downloadable. This pins the current asset instead; its extracted
-          # contents digest is written below so the build accepts the directory.
-          # Result: Nix builds use the newer CJK base (WenYuan 1.110), while a
-          # local `fonts/` rebuild keeps using the frozen `sources/cjk/cn/static`.
+          # Upstream replaces this release asset in place. Keep the fetchzip
+          # hash and the pipeline's extracted-directory digest in sync.
+          # This snapshot matches upstream 3d0dfd06 (WenYuan 1.110).
           cjkStaticBase = pkgs.fetchzip {
             url = "https://github.com/subframe7536/maple-font/releases/download/cjk-base/cn-base-static.zip";
             stripRoot = false;
-            hash = "sha256-EcAStzuMcb/DtjG5RpwGGG3ySLec6dlFwUjlUaxjN1s=";
+            hash = "sha256-+fDv9KLLjTlnytfsd9BQie8h0MDSCIW80c88aU6QD/E=";
           };
-          cjkStaticBaseDigest = "877313ee65f693b5ea6f848938a6567f9c64ef17ee4483b370ebb5a636978fcb";
+          cjkStaticBaseDigest = "1a5510c42179d82c8643ee8d481b329fdd3f2e57719b22852e2d5f525c4154f0";
 
           mapleMono = pkgs.stdenv.mkDerivation {
             pname = "maple-mono-custom";
@@ -91,7 +88,7 @@
 
           devShells.default = pkgs.mkShell {
             packages = with pkgs; [
-              python312
+              python3
               uv
               git
               fontforge
